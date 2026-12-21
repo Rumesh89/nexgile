@@ -70,6 +70,7 @@ const problems = [
 {title:"Print Fibonacci numbers that are also prime (up to 100)",task:"Generate Fibonacci values up to 100 and print only values that are prime.",sample:"Fibonacci up to 100: 0,1,1,2,3,5,8,13,21,34,55,89 → prime: 2,3,5,13,89",brute:"Generate Fibonacci values and test each candidate by checking all possible divisors below it.",bc:"int a=0,b=1;\nwhile(a<=100){\n    boolean prime=a>=2;\n    for(int d=2;d<a;d++)\n        if(a%d==0){prime=false;break;}\n    if(prime) System.out.print(a+\" \");\n    int next=a+b;a=b;b=next;\n}",bt:"O(F√F) simple upper bound (or O(F²) with full divisor scan), O(1) space",optimal:"Generate Fibonacci values up to 100 and test divisors only up to the square root.",oc:"static boolean isPrime(int n){\n    if(n<2) return false;\n    for(int d=2;d<=n/d;d++)\n        if(n%d==0) return false;\n    return true;\n}\npublic static void main(String[] args){\n    int a=0,b=1;\n    while(a<=100){\n        if(isPrime(a)) System.out.print(a+\" \");\n        int next=a+b;a=b;b=next;\n    }\n}",ot:"O(F√F) time for F Fibonacci terms, O(1) space",tip:"The prime Fibonacci values up to 100 are 2, 3, 5, 13 and 89."}
 ];
 
+const root=document.getElementById('allQuestions');
 function makeRunnable(snippet){
  const code=snippet.trim();
  if(/public\s+static\s+void\s+main\s*\(/.test(code))
@@ -112,7 +113,6 @@ root.addEventListener('click',async event=>{
  finally{run.disabled=false;run.textContent='▶ Run Java';}
 });
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-const root=document.getElementById('allQuestions');
 root.innerHTML=problems.map((p,i)=>`<article class="questionCard" id="question-${i+1}">
 <div class="tag">QUESTION ${String(i+1).padStart(2,'0')} / 15</div><h2>${esc(p.title)}</h2>
 <div class="prompt">${esc(p.task)}</div><p class="sample"><b>Sample:</b> ${esc(p.sample)}</p>
