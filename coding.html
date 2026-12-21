@@ -47,6 +47,24 @@
 .outputBox.error{color:#fecaca;border-color:#7f3d48}
 .runNote{font-size:12px;color:#9eacc6}
 @media(max-width:760px){.questionCard{padding:16px 12px}.codeEditor{min-height:300px;font-size:13px;padding:13px}.solutionBody{padding:12px}}
+
+/* Simple, spacious read-only code layout */
+.wrap{max-width:1440px;padding-left:clamp(14px,3vw,42px);padding-right:clamp(14px,3vw,42px)}
+.content{padding:0;background:transparent;border:0}
+#allQuestions{display:flex;flex-direction:column;gap:34px}
+.questionCard{width:100%;padding:clamp(20px,3vw,34px);border-radius:20px}
+.questionCard .solution{margin-top:22px}
+.questionCard .solutionBody{padding:clamp(16px,2.5vw,26px)}
+.codeDisplay{display:block;width:100%;min-height:220px;max-height:none;margin:12px 0 0;padding:clamp(16px,2vw,24px);overflow-x:auto;overflow-y:visible;white-space:pre;background:#070d18;border:1px solid #344968;border-radius:12px;color:#e4edff;font:15px/1.75 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4}
+.codeDisplay code{font:inherit}
+.questionCard .solutionBody p{font-size:15px;line-height:1.8}
+.questionCard .prompt,.questionCard .sample{font-size:15px;line-height:1.8}
+@media(max-width:760px){
+ .wrap{padding-left:12px;padding-right:12px}
+ #allQuestions{gap:22px}
+ .questionCard{padding:16px 13px}
+ .codeDisplay{min-height:190px;padding:14px;font-size:13px;line-height:1.7}
+}
 </style></head><body><main class="wrap">
 <header class="top"><div class="brand">☕ Nexgile Java Practice</div><nav><a href="index.html">Quiz · 100 MCQs</a><a class="active" href="coding.html">Coding · 15 Problems</a></nav></header>
 <h1>Java coding practice</h1><p class="sub">All 15 questions from the coding set, with a brute-force approach, an improved approach, Java code, explanations and complexity.</p>
@@ -71,52 +89,11 @@ const problems = [
 ];
 
 const root=document.getElementById('allQuestions');
-function makeRunnable(snippet){
- const code=snippet.trim();
- if(/public\s+static\s+void\s+main\s*\(/.test(code))
-  return "import java.util.*;\npublic class Main {\n"+code+"\n}";
- return "import java.util.*;\npublic class Main {\n public static void main(String[] args) {\n"+code+"\n }\n}";
-}
-let javaCompilerPromise;
-async function getJavaCompiler(){
- if(!javaCompilerPromise) javaCompilerPromise=fetch("https://wandbox.org/api/list.json").then(r=>{if(!r.ok)throw new Error("Could not reach compiler list");return r.json()}).then(list=>{
-  const matches=list.filter(x=>String(x.language).toLowerCase()==="java");
-  if(!matches.length) throw new Error("No Java compiler is currently available.");
-  matches.sort((a,b)=>String(b.name).localeCompare(String(a.name),undefined,{numeric:true}));
-  return matches[0].name;
- });
- return javaCompilerPromise;
-}
-root.addEventListener('click',async event=>{
- const run=event.target.closest('.runBtn');
- const reset=event.target.closest('.resetBtn');
- if(reset){
-  const body=reset.closest('.solutionBody'), editor=body.querySelector('.codeEditor'), output=body.querySelector('.outputBox');
-  editor.value=editor.dataset.original;output.style.display='none';output.textContent='';output.classList.remove('error');return;
- }
- if(!run)return;
- const body=run.closest('.solutionBody'),editor=body.querySelector('.codeEditor'),input=body.querySelector('.stdinBox'),output=body.querySelector('.outputBox');
- run.disabled=true;run.textContent='⏳ Running…';output.style.display='block';output.classList.remove('error');output.textContent='Compiling and running Java…';
- try{
-  const compiler=await getJavaCompiler();
-  const response=await fetch('https://wandbox.org/api/compile.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({compiler,code:editor.value,stdin:input.value})});
-  if(!response.ok)throw new Error('Compiler service returned HTTP '+response.status);
-  const result=await response.json();
-  const parts=[];
-  if(result.compiler_message)parts.push('COMPILER\\n'+result.compiler_message);
-  if(result.program_message)parts.push('OUTPUT\\n'+result.program_message);
-  if(result.program_error)parts.push('ERROR\\n'+result.program_error);
-  if(!parts.length)parts.push(result.status==='0'?'Program finished with no output.':'No output returned. Check your code.');
-  output.textContent=parts.join('\\n\\n')+'\\n\\nExit code: '+result.status;
-  if(String(result.status)!=='0')output.classList.add('error');
- }catch(err){output.textContent='Could not run Java: '+err.message+'\\nCheck your internet connection and try again.';output.classList.add('error');}
- finally{run.disabled=false;run.textContent='▶ Run Java';}
-});
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 root.innerHTML=problems.map((p,i)=>`<article class="questionCard" id="question-${i+1}">
 <div class="tag">QUESTION ${String(i+1).padStart(2,'0')} / 15</div><h2>${esc(p.title)}</h2>
 <div class="prompt">${esc(p.task)}</div><p class="sample"><b>Sample:</b> ${esc(p.sample)}</p>
-<article class="solution"><div class="solutionHead"><span>1. Brute-force approach</span><span class="tag">EDIT & RUN</span></div><div class="solutionBody"><p>${esc(p.brute)}</p><div class="complexity">${esc(p.bt)}</div><div class="editorLabel">Java editor <span>Editable</span></div><textarea class="codeEditor" spellcheck="false" data-original="${esc(makeRunnable(p.bc))}">${esc(makeRunnable(p.bc))}</textarea><div class="editorLabel">Program input (stdin)</div><textarea class="stdinBox" placeholder="Enter input if your program uses Scanner..."></textarea><div class="runBar"><button class="runBtn" type="button">▶ Run Java</button><button class="resetBtn" type="button">Reset code</button><span class="runNote">Runs on the free Wandbox Java compiler.</span></div><pre class="outputBox" aria-live="polite"></pre></div></article>
-<article class="solution"><div class="solutionHead"><span>2. Optimal / improved approach</span><span class="tag">EDIT & RUN</span></div><div class="solutionBody"><p>${esc(p.optimal)}</p><div class="complexity">${esc(p.ot)}</div><div class="editorLabel">Java editor <span>Editable</span></div><textarea class="codeEditor" spellcheck="false" data-original="${esc(makeRunnable(p.oc))}">${esc(makeRunnable(p.oc))}</textarea><div class="editorLabel">Program input (stdin)</div><textarea class="stdinBox" placeholder="Enter input if your program uses Scanner..."></textarea><div class="runBar"><button class="runBtn" type="button">▶ Run Java</button><button class="resetBtn" type="button">Reset code</button><span class="runNote">Runs on the free Wandbox Java compiler.</span></div><pre class="outputBox" aria-live="polite"></pre></div></article>
+<article class="solution"><div class="solutionHead"><span>1. Brute-force approach</span><span class="tag">EDIT & RUN</span></div><div class="solutionBody"><p>${esc(p.brute)}</p><div class="complexity">${esc(p.bt)}</div><div class="editorLabel">Java code</div><pre class="codeDisplay"><code>${esc(p.bc)}</code></pre></div></article>
+<article class="solution"><div class="solutionHead"><span>2. Optimal / improved approach</span><span class="tag">EDIT & RUN</span></div><div class="solutionBody"><p>${esc(p.optimal)}</p><div class="complexity">${esc(p.ot)}</div><div class="editorLabel">Java code</div><pre class="codeDisplay"><code>${esc(p.oc)}</code></pre></div></article>
 <div class="tip"><b>Important:</b> ${esc(p.tip)}</div></article>`).join('');
 </script></body></html>
