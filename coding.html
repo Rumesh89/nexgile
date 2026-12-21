@@ -1,0 +1,442 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nexgile — Java Coding Practice</title><style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c31;--panel2:#1a2540;--text:#eef2ff;--muted:#a8b3cc;--accent:#8b9cff;--line:#2b3858}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#1b2850 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.6 system-ui,sans-serif}.wrap{max-width:1000px;margin:auto;padding:26px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-weight:800}nav{display:flex;gap:10px}a{color:var(--accent);text-decoration:none;border:1px solid var(--line);padding:7px 12px;border-radius:99px}h1{font-size:clamp(28px,5vw,42px);margin:38px 0 8px;line-height:1.15}.sub{color:var(--muted);margin:0 0 24px}.layout{display:grid;grid-template-columns:260px 1fr;gap:18px}.panel,.problem{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}.side{align-self:start;position:sticky;top:12px;max-height:80vh;overflow:auto}.side button{display:block;width:100%;text-align:left;background:transparent;border:0;color:var(--text);padding:9px;border-radius:9px;cursor:pointer}.side button.active,.side button:hover{background:var(--panel2);color:var(--accent)}.tag{color:var(--accent);font-size:12px;font-weight:800}.problem h2{margin:6px 0 14px}.problem pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1223;border:1px solid var(--line);padding:14px;border-radius:12px;color:#dce5ff;font:13px/1.55 ui-monospace,monospace;max-height:65vh;overflow:auto}.note{color:var(--muted);font-size:13px}.actions{display:flex;gap:10px;margin-top:14px}button.primary{background:var(--accent);color:#0b1020;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}.empty{color:var(--muted)}@media(max-width:700px){.layout{grid-template-columns:1fr}.side{position:static;max-height:none;display:grid;grid-template-columns:1fr 1fr;gap:3px}.side button{font-size:12px}}
+</style></head><body><main class="wrap"><header class="top"><div class="brand">☕ Nexgile Java Practice</div><nav><a href="index.html">100 MCQs</a><a href="coding.html">15 Coding Problems</a></nav></header><h1>Java coding interview practice.</h1><p class="sub">15 questions from the Nexgile preparation PDF. Review the approach, sample, complete Java solution, and important edge cases.</p><div class="layout"><aside class="panel side" id="menu"></aside><section class="problem" id="content"><p class="empty">Choose a problem to begin.</p></section></div><p class="note">Solutions are based on the supplied Nexgile PDF. Code examples are complete Core Java programs where provided. Try solving each problem before opening the solution.</p></main><script>
+const problems=[{"n": 1, "title": "Print the frequency of every element in an integer array", "body": "Approach: Use a HashMap. Each array value is a key and its occurrence count is the value.
+
+ Sample: Input: [2, 3, 2, 5, 3, 2]
+ Output: 2 -> 3, 3 -> 2, 5 -> 1
+  import java.util.*;
+
+  public class Main {
+      public static void main(String[] args) {
+          int[] arr = {2, 3, 2, 5, 3, 2};
+          Map<Integer, Integer> frequency = new LinkedHashMap<>();
+
+           for (int num : arr) {
+               frequency.put(num, frequency.getOrDefault(num, 0) + 1);
+           }
+
+           for (Map.Entry<Integer, Integer> entry : frequency.entrySet()) {
+               System.out.println(entry.getKey() + \" -> \" + entry.getValue());
+           }
+       }
+  }
+
+ Important: LinkedHashMap preserves the order in which values first appear. HashMap can also be used if order does not matter."}, {"n": 2, "title": "Print prime numbers from 1 to n (n entered by the user)", "body": "Approach: A prime number is greater than 1 and has exactly two factors: 1 and itself. Test divisors only up to the
+ square root of the number.
+
+ Sample: Input: 10
+ Output: 2 3 5 7
+  import java.util.Scanner;
+
+  public class Main {
+      static boolean isPrime(int n) {
+          if (n < 2) return false;
+
+            for (int i = 2; i <= n / i; i++) {
+                if (n % i == 0) return false;
+            }
+            return true;
+       }
+
+       public static void main(String[] args) {
+           Scanner sc = new Scanner(System.in);
+           System.out.print(\"Enter n: \");
+           int n = sc.nextInt();
+
+            for (int i = 2; i <= n; i++) {
+                if (isPrime(i)) System.out.print(i + \" \");
+            }
+            sc.close();
+       }
+  }
+
+ Important: 1 is not a prime number. The condition i <= n / i avoids possible overflow from i * i."}, {"n": 3, "title": "Find duplicate elements in an array and print their sum", "body": "Approach: Use a Set to remember values already seen and another Set to store duplicate values. Add each
+ duplicated value only once.
+
+ Sample: Input: [5, 3, 4, 6, 7, 5, 8, 1]
+ Duplicate: 5
+ Sum: 5
+  import java.util.*;
+
+  public class Main {
+      public static void main(String[] args) {
+          int[] arr = {5, 3, 4, 6, 7, 5, 8, 1};
+          Set<Integer> seen = new HashSet<>();
+          Set<Integer> duplicates = new LinkedHashSet<>();
+          int sum = 0;
+
+            for (int num : arr) {
+                if (!seen.add(num)) {
+                    duplicates.add(num);
+                }
+            }
+
+            for (int num : duplicates) {
+                System.out.println(\"Duplicate: \" + num);
+                sum += num;
+            }
+
+            System.out.println(\"Sum of duplicate values: \" + sum);
+       }
+  }
+
+ Important: If the interviewer means sum every repeated occurrence after the first, add to sum inside the if block instead of using a
+ duplicate Set."}, {"n": 4, "title": "Print character frequencies only when the count is prime", "body": "Approach: Count each character with a LinkedHashMap. Print only entries whose frequency is a prime number.
+
+ Sample: Input: aaaaBBBcdddd
+ Output: B - 3, c - 1
+ Explanation: 3 is prime; 4 is not; 1 is not.
+  import java.util.*;
+
+  public class Main {
+      static boolean isPrime(int n) {
+          if (n < 2) return false;
+          for (int i = 2; i <= n / i; i++) {
+              if (n % i == 0) return false;
+          }
+          return true;
+      }
+
+       public static void main(String[] args) {
+           String str = \"aaaaBBBcdddd\";
+           Map<Character, Integer> frequency = new LinkedHashMap<>();
+
+            for (char ch : str.toCharArray()) {
+                frequency.put(ch, frequency.getOrDefault(ch, 0) + 1);
+            }
+
+            for (Map.Entry<Character, Integer> entry : frequency.entrySet()) {
+                if (isPrime(entry.getValue())) {
+                    System.out.println(entry.getKey() + \" - \" + entry.getValue());
+                }
+            }
+       }
+  }
+
+ Important: The sample is case-sensitive: B and b would be counted as different characters."}, {"n": 5, "title": "Decode a series such as a3b2c4", "body": "Approach: Read a character followed by its number. Append that character to the result the specified number of
+ times.
+
+ Sample: Input: a3b2c4
+ Output: aaabbcccc
+  public class Main {
+      public static void main(String[] args) {
+          String input = \"a3b2c4\";
+          StringBuilder result = new StringBuilder();
+
+            for (int i = 0; i < input.length(); i += 2) {
+                char ch = input.charAt(i);
+                int count = input.charAt(i + 1) - '0';
+
+                 for (int j = 0; j < count; j++) {
+                     result.append(ch);
+                 }
+            }
+
+            System.out.println(result);
+       }
+  }
+
+ Important: This simple version assumes every count is one digit and the input alternates character, digit. For multi-digit counts, parse
+ all consecutive digits."}, {"n": 6, "title": "Find the second-highest distinct value in an array", "body": "Approach: Track the largest and second-largest distinct values in one pass. Ignore values equal to the largest.
+
+ Sample: Input: [2, 8, 9, 11, 8, 9]
+ Output: 9
+  public class Main {
+      public static void main(String[] args) {
+          int[] arr = {2, 8, 9, 11, 8, 9};
+          Integer largest = null;
+          Integer second = null;
+
+            for (int num : arr) {
+                if (largest == null || num > largest) {
+                    second = largest;
+                    largest = num;
+                } else if (num != largest &&
+                           (second == null || num > second)) {
+                    second = num;
+                }
+            }
+
+            if (second == null) {
+                System.out.println(\"Second highest does not exist\");
+            } else {
+                System.out.println(\"Second highest: \" + second);
+            }
+       }
+  }
+
+ Important: If all elements are equal, or the array has fewer than two distinct values, a second-highest distinct value does not exist."}, {"n": 7, "title": "Remove duplicate characters from a string", "body": "Approach: Use a LinkedHashSet to keep only the first occurrence of each character while preserving the original
+ order.
+
+ Sample: Input: helloworld
+ Output: helowrd
+  import java.util.*;
+
+  public class Main {
+      public static void main(String[] args) {
+          String input = \"helloworld\";
+          Set<Character> unique = new LinkedHashSet<>();
+
+            for (char ch : input.toCharArray()) {
+                unique.add(ch);
+            }
+
+            StringBuilder result = new StringBuilder();
+            for (char ch : unique) {
+                result.append(ch);
+            }
+
+            System.out.println(result);
+       }
+  }
+
+ Important: The sample output is helowrd: repeated l and o characters are removed after their first occurrence."}, {"n": 8, "title": "Swap neighbouring characters in a string", "body": "Approach: Swap characters in pairs: positions 0 and 1, then 2 and 3, and so on. If the length is odd, leave the last
+ character unchanged.
+
+ Sample: Input: abcde
+ Output: badce
+  public class Main {
+      public static void main(String[] args) {
+          String input = \"abcde\";
+          char[] arr = input.toCharArray();
+
+            for (int i = 0; i < arr.length - 1; i += 2) {
+                char temp = arr[i];
+                arr[i] = arr[i + 1];
+                arr[i + 1] = temp;
+            }
+
+            System.out.println(new String(arr));
+       }
+  }
+
+ Important: For abcde: ab becomes ba, cd becomes dc, and e remains unchanged. Therefore the result is badce."}, {"n": 9, "title": "Print the frequency of each character in a string", "body": "Approach: Use a LinkedHashMap to count each character and print the character followed by its count.
+
+ Sample: Input: aaabbcdd
+ Output: a3b2c1d2
+  import java.util.*;
+
+  public class Main {
+      public static void main(String[] args) {
+          String input = \"aaabbcdd\";
+          Map<Character, Integer> frequency = new LinkedHashMap<>();
+
+            for (char ch : input.toCharArray()) {
+                frequency.put(ch, frequency.getOrDefault(ch, 0) + 1);
+            }
+
+            StringBuilder result = new StringBuilder();
+            for (Map.Entry<Character, Integer> entry : frequency.entrySet()) {
+                result.append(entry.getKey()).append(entry.getValue());
+            }
+
+            System.out.println(result);
+       }
+  }
+
+ Important: This prints all character counts. Question 4 is the variation that prints only characters whose counts are prime."}, {"n": 10, "title": "Keep adding the digits of a number until a single digit remains", "body": "Approach: Find the sum of digits repeatedly until the result is between 0 and 9. This is called the digital root.
+
+ Sample: Input: 5643
+ Step 1: 5 + 6 + 4 + 3 = 18
+ Step 2: 1 + 8 = 9
+ Output: 9
+  import java.util.Scanner;
+
+  public class Main {
+      public static void main(String[] args) {
+          Scanner sc = new Scanner(System.in);
+          System.out.print(\"Enter a number: \");
+          long n = Math.abs(sc.nextLong());
+
+           while (n >= 10) {
+               long sum = 0;
+
+                while (n > 0) {
+                    sum += n % 10;
+                    n /= 10;
+                }
+
+                n = sum;
+           }
+
+           System.out.println(\"Single digit: \" + n);
+           sc.close();
+       }
+  }
+
+ Important: This version handles non-negative input after Math.abs. For the minimum long value, Math.abs has an overflow edge case;
+ ordinary interview examples do not usually use it."}, {"n": 11, "title": "Count how many times digit 2 appears between 0 and n", "body": "Approach: Check every number from 0 through n. Convert each number to text and count every occurrence of the
+ character '2'.
+
+ Sample: Input: n = 35
+ Output: 14
+  import java.util.Scanner;
+
+  public class Main {
+      public static void main(String[] args) {
+          Scanner sc = new Scanner(System.in);
+          System.out.print(\"Enter n: \");
+          int n = sc.nextInt();
+          int count = 0;
+
+           for (int i = 0; i <= n; i++) {
+               String value = String.valueOf(i);
+
+                for (int j = 0; j < value.length(); j++) {
+                    if (value.charAt(j) == '2') {
+                        count++;
+                    }
+                }
+           }
+
+           System.out.println(\"Count of digit 2: \" + count);
+           sc.close();
+       }
+  }
+
+ Important: For n = 35, the occurrences are in 2, 12, 20–29, and 32. The number 22 contributes two occurrences."}, {"n": 12, "title": "Find the maximum product of any three array elements", "body": "Approach: Keep the three largest values and two smallest values. The maximum product is the larger of (three
+ largest) and (largest × two smallest). This also handles negative numbers.
+
+ Sample: Input: [6, 3, 2, 0, 10]
+ Output: 180 (10 × 6 × 3)
+  public class Main {
+      public static void main(String[] args) {
+          int[] arr = {6, 3, 2, 0, 10};
+
+           if (arr.length < 3) {
+               System.out.println(\"At least 3 elements are required\");
+               return;
+           }
+
+           long max1 = Long.MIN_VALUE;
+           long max2 = Long.MIN_VALUE;
+           long max3 = Long.MIN_VALUE;
+           long min1 = Long.MAX_VALUE;
+           long min2 = Long.MAX_VALUE;
+
+           for (int x : arr) {
+               if (x > max1) {
+                   max3 = max2;
+                   max2 = max1;
+                   max1 = x;
+               } else if (x > max2) {
+                   max3 = max2;
+                   max2 = x;
+               } else if (x > max3) {
+                   max3 = x;
+               }
+
+                if (x < min1) {
+                    min2 = min1;
+                    min1 = x;
+                } else if (x < min2) {
+                    min2 = x;
+                }
+           }
+
+           long productA = max1 * max2 * max3;
+           long productB = max1 * min1 * min2;
+
+           System.out.println(Math.max(productA, productB));
+       }
+  }
+
+ Important: Using long for the product reduces the chance of integer overflow. For the given array, the maximum product is 180."}, {"n": 13, "title": "Print the Fibonacci series", "body": "Approach: Start with 0 and 1. Each next number is the sum of the previous two numbers.
+
+ Sample: Input: 8 terms
+ Output: 0 1 1 2 3 5 8 13
+  import java.util.Scanner;
+
+  public class Main {
+      public static void main(String[] args) {
+          Scanner sc = new Scanner(System.in);
+          System.out.print(\"Number of terms: \");
+          int n = sc.nextInt();
+
+           long first = 0;
+           long second = 1;
+
+           for (int i = 0; i < n; i++) {
+               System.out.print(first + \" \");
+
+                long next = first + second;
+                first = second;
+                second = next;
+           }
+
+           sc.close();
+       }
+  }
+
+ Important: The program prints the first n terms. Large Fibonacci terms eventually exceed the range of long."}, {"n": 14, "title": "Print prime numbers from 1 to 100 and the Fibonacci series", "body": "Approach: The interview wording may mean two separate tasks: print primes from 1 to 100, then print a Fibonacci
+ series. The following program does both.
+
+ Sample: Prime output: 2 3 5 7 11 ... 97
+ Fibonacci (10 terms): 0 1 1 2 3 5 8 13 21 34
+  public class Main {
+      static boolean isPrime(int n) {
+          if (n < 2) return false;
+
+           for (int i = 2; i <= n / i; i++) {
+               if (n % i == 0) return false;
+           }
+           return true;
+       }
+
+       public static void main(String[] args) {
+           System.out.println(\"Prime numbers from 1 to 100:\");
+           for (int i = 1; i <= 100; i++) {
+               if (isPrime(i)) System.out.print(i + \" \");
+           }
+
+           System.out.println(\"\nFirst 10 Fibonacci numbers:\");
+           int a = 0, b = 1;
+
+           for (int i = 0; i < 10; i++) {
+               System.out.print(a + \" \");
+               int next = a + b;
+               a = b;
+               b = next;
+           }
+       }
+  }
+
+ Important: Prime numbers and Fibonacci numbers are different sequences. If the interviewer specifically asks for prime numbers that
+ also belong to the Fibonacci sequence, use Question 15."}, {"n": 15, "title": "Print Fibonacci numbers that are also prime (up to 100)", "body": "Approach: Generate Fibonacci numbers up to 100 and print only the values that pass the prime-number test.
+
+ Sample: Fibonacci values up to 100: 0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89
+ Prime Fibonacci values: 2, 3, 5, 13, 89
+  public class Main {
+      static boolean isPrime(int n) {
+          if (n < 2) return false;
+
+           for (int i = 2; i <= n / i; i++) {
+               if (n % i == 0) return false;
+           }
+           return true;
+       }
+
+       public static void main(String[] args) {
+           int a = 0;
+           int b = 1;
+
+           System.out.println(\"Prime Fibonacci numbers up to 100:\");
+
+           while (a <= 100) {
+               if (isPrime(a)) {
+                   System.out.print(a + \" \");
+               }
+
+                int next = a + b;
+                a = b;
+                b = next;
+           }
+       }
+  }
+
+ Important: This is one reasonable interpretation of “prime numbers in Fibonacci series”. Ask the interviewer whether they want both
+ sequences separately or only prime Fibonacci values."}];const menu=document.getElementById('menu'),content=document.getElementById('content');let current=0;
+function show(i){current=i;menu.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',j===i));const p=problems[i];content.innerHTML=`<div class="tag">PROBLEM ${String(p.n).padStart(2,'0')} / 15</div><h2>${escapeHtml(p.title)}</h2><p class="note">Read the task and trace the sample before reviewing the solution.</p><button class="primary" id="toggle">Show / hide solution</button><pre id="solution" hidden>${escapeHtml(p.body)}</pre><div class="actions"><button class="primary" id="prev" ${i===0?'disabled':''}>← Previous</button><button class="primary" id="next" ${i===problems.length-1?'disabled':''}>Next problem →</button></div>`;document.getElementById('toggle').onclick=()=>{const el=document.getElementById('solution');el.hidden=!el.hidden};document.getElementById('prev').onclick=()=>show(current-1);document.getElementById('next').onclick=()=>show(current+1)}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}problems.forEach((p,i)=>{const b=document.createElement('button');b.textContent=`${p.n}. ${p.title}`;b.onclick=()=>show(i);menu.appendChild(b)});show(0);
+</script></body></html>
