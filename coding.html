@@ -72,9 +72,9 @@ const problems = [
 
 function makeRunnable(snippet){
  const code=snippet.trim();
- if(/public\\s+static\\s+void\\s+main\\s*\\(/.test(code))
-  return "import java.util.*;\\npublic class Main {\\n"+code+"\\n}";
- return "import java.util.*;\\npublic class Main {\\n public static void main(String[] args) {\\n"+code+"\\n }\\n}";
+ if(/public\s+static\s+void\s+main\s*\(/.test(code))
+  return "import java.util.*;\npublic class Main {\n"+code+"\n}";
+ return "import java.util.*;\npublic class Main {\n public static void main(String[] args) {\n"+code+"\n }\n}";
 }
 let javaCompilerPromise;
 async function getJavaCompiler(){
